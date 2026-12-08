@@ -8,6 +8,7 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "mapbox-gl/dist/mapbox-gl.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -30,6 +31,8 @@
  */
 
 @theme inline {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "DM Serif Display", Georgia, serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -74,74 +77,80 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --background: oklch(0.975 0.014 91);
+  --foreground: oklch(0.235 0.032 154);
+  --card: oklch(0.995 0.008 94);
+  --card-foreground: oklch(0.235 0.032 154);
+  --popover: oklch(0.995 0.008 94);
+  --popover-foreground: oklch(0.235 0.032 154);
+  --primary: oklch(0.405 0.079 153);
+  --primary-foreground: oklch(0.985 0.01 92);
+  --secondary: oklch(0.943 0.025 84);
+  --secondary-foreground: oklch(0.315 0.042 153);
+  --muted: oklch(0.955 0.014 89);
+  --muted-foreground: oklch(0.49 0.029 155);
+  --accent: oklch(0.79 0.13 72);
+  --accent-foreground: oklch(0.25 0.035 151);
+  --destructive: oklch(0.57 0.19 29);
+  --destructive-foreground: oklch(0.985 0.01 92);
+  --border: oklch(0.89 0.023 91);
+  --input: oklch(0.9 0.02 91);
+  --ring: oklch(0.57 0.07 153);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --sidebar: oklch(0.965 0.015 91);
+  --sidebar-foreground: oklch(0.235 0.032 154);
+  --sidebar-primary: oklch(0.405 0.079 153);
+  --sidebar-primary-foreground: oklch(0.985 0.01 92);
+  --sidebar-accent: oklch(0.943 0.025 84);
+  --sidebar-accent-foreground: oklch(0.315 0.042 153);
+  --sidebar-border: oklch(0.89 0.023 91);
+  --sidebar-ring: oklch(0.57 0.07 153);
+  --surface-glass: oklch(0.995 0.012 94 / 0.92);
+  --shadow-panel: 0 20px 56px -28px color-mix(in oklab, var(--foreground) 34%, transparent);
+  --shadow-marker: 0 5px 16px -6px color-mix(in oklab, var(--foreground) 42%, transparent);
 }
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
+  --background: oklch(0.2 0.032 154);
+  --foreground: oklch(0.97 0.012 91);
+  --card: oklch(0.25 0.035 154);
+  --card-foreground: oklch(0.97 0.012 91);
+  --popover: oklch(0.25 0.035 154);
+  --popover-foreground: oklch(0.97 0.012 91);
+  --primary: oklch(0.72 0.13 152);
+  --primary-foreground: oklch(0.22 0.035 154);
+  --secondary: oklch(0.31 0.035 151);
+  --secondary-foreground: oklch(0.94 0.02 90);
+  --muted: oklch(0.31 0.035 151);
+  --muted-foreground: oklch(0.74 0.025 91);
+  --accent: oklch(0.75 0.13 73);
+  --accent-foreground: oklch(0.23 0.035 154);
+  --destructive: oklch(0.68 0.17 28);
+  --destructive-foreground: oklch(0.97 0.012 91);
+  --border: oklch(0.39 0.03 151);
+  --input: oklch(0.39 0.03 151);
+  --ring: oklch(0.72 0.13 152);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+  --sidebar: oklch(0.25 0.035 154);
+  --sidebar-foreground: oklch(0.97 0.012 91);
+  --sidebar-primary: oklch(0.72 0.13 152);
+  --sidebar-primary-foreground: oklch(0.22 0.035 154);
+  --sidebar-accent: oklch(0.31 0.035 151);
+  --sidebar-accent-foreground: oklch(0.94 0.02 90);
+  --sidebar-border: oklch(0.39 0.03 151);
+  --sidebar-ring: oklch(0.72 0.13 152);
+  --surface-glass: oklch(0.25 0.035 154 / 0.94);
+  --shadow-panel: 0 20px 56px -28px color-mix(in oklab, oklch(0.1 0.03 154) 70%, transparent);
+  --shadow-marker: 0 5px 16px -6px color-mix(in oklab, oklch(0.1 0.03 154) 70%, transparent);
 }
 
 @layer base {
@@ -152,5 +161,725 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+}
+
+@layer components {
+  .venture-app {
+    position: relative;
+    min-width: 320px;
+    height: 100dvh;
+    min-height: 620px;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+
+  .venture-map,
+  .venture-map-wash {
+    position: absolute;
+    inset: 0;
+  }
+
+  .venture-map {
+    background: var(--muted);
+  }
+
+  .venture-map-wash {
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--background) 38%, transparent), transparent 24%);
+  }
+
+  .venture-topbar,
+  .venture-filters,
+  .venture-panel,
+  .venture-map-status {
+    position: absolute;
+    z-index: 3;
+  }
+
+  .venture-topbar {
+    top: 18px;
+    right: 24px;
+    left: 24px;
+    display: grid;
+    grid-template-columns: minmax(230px, 1fr) minmax(320px, 470px) minmax(140px, 1fr);
+    align-items: center;
+    gap: 20px;
+  }
+
+  .venture-brand {
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    gap: 10px;
+    color: var(--foreground);
+    text-decoration: none;
+  }
+
+  .venture-brand__mark {
+    display: grid;
+    width: 40px;
+    aspect-ratio: 1;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface-glass);
+    box-shadow: var(--shadow-panel);
+    backdrop-filter: blur(14px);
+  }
+
+  .venture-brand__mark svg {
+    width: 20px;
+    color: var(--primary);
+  }
+
+  .venture-brand__wordmark {
+    font-family: var(--font-display);
+    font-size: 25px;
+    line-height: 1;
+  }
+
+  .venture-brand__region {
+    align-self: flex-end;
+    margin: 0 0 2px 2px;
+    color: var(--muted-foreground);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .venture-search {
+    position: relative;
+    display: flex;
+    height: 48px;
+    align-items: center;
+    padding: 0 8px 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-glass);
+    box-shadow: var(--shadow-panel);
+    backdrop-filter: blur(18px) saturate(1.2);
+  }
+
+  .venture-search__icon {
+    width: 18px;
+    flex: 0 0 auto;
+    color: var(--muted-foreground);
+  }
+
+  .venture-search__input {
+    height: 100%;
+    border: 0;
+    padding-left: 10px;
+    background: transparent;
+    box-shadow: none;
+    font-size: 13px;
+  }
+
+  .venture-search__input:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .venture-search__input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .venture-search__clear {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+  }
+
+  .venture-saved-control {
+    justify-self: end;
+    min-width: 94px;
+    height: 42px;
+    gap: 8px;
+    border-color: var(--border);
+    background: var(--surface-glass);
+    box-shadow: var(--shadow-panel);
+    backdrop-filter: blur(18px) saturate(1.2);
+  }
+
+  .venture-saved-control svg {
+    width: 16px;
+  }
+
+  .venture-saved-control svg.is-filled,
+  .venture-place-row__save.is-saved svg,
+  .venture-selected-place__actions .is-saved svg {
+    fill: currentColor;
+  }
+
+  .venture-saved-count {
+    display: inline-grid;
+    min-width: 19px;
+    height: 19px;
+    place-items: center;
+    border-radius: 99px;
+    background: var(--accent);
+    color: var(--accent-foreground);
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .venture-filters {
+    top: 78px;
+    left: 390px;
+    display: flex;
+    max-width: calc(100% - 430px);
+    gap: 7px;
+    overflow-x: auto;
+    padding: 2px 0 6px;
+    scrollbar-width: none;
+  }
+
+  .venture-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .venture-filter {
+    height: 34px;
+    flex: 0 0 auto;
+    border-radius: 999px;
+    padding-inline: 13px;
+    background: var(--surface-glass);
+    box-shadow: var(--shadow-panel);
+    backdrop-filter: blur(14px) saturate(1.15);
+    font-size: 11px;
+  }
+
+  .venture-panel {
+    top: 140px;
+    bottom: 22px;
+    left: 24px;
+    display: flex;
+    width: 344px;
+    max-height: calc(100% - 162px);
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-glass);
+    box-shadow: var(--shadow-panel);
+    backdrop-filter: blur(22px) saturate(1.2);
+  }
+
+  .venture-panel__header {
+    flex: 0 0 auto;
+    padding: 22px 22px 15px;
+  }
+
+  .venture-overline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 9px;
+    color: var(--muted-foreground);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .venture-overline__dot {
+    width: 7px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 25%, transparent);
+  }
+
+  .venture-panel__header h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 31px;
+    font-weight: 400;
+    line-height: 1.08;
+  }
+
+  .venture-panel__summary {
+    margin: 8px 0 0;
+    color: var(--muted-foreground);
+    font-size: 12px;
+  }
+
+  .venture-selected-place {
+    position: relative;
+    flex: 0 0 auto;
+    padding: 16px 22px 17px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    animation: venture-reveal 260ms ease-out both;
+  }
+
+  .venture-selected-place__topline,
+  .venture-selected-place__actions {
+    display: flex;
+    align-items: center;
+  }
+
+  .venture-selected-place__topline {
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--muted-foreground);
+    font-size: 9px;
+    font-weight: 700;
+  }
+
+  .venture-selected-place__actions {
+    gap: 2px;
+  }
+
+  .venture-selected-place__actions .venture-place-row__save {
+    width: 30px;
+    height: 30px;
+  }
+
+  .venture-selected-place__category {
+    margin: 8px 0 3px;
+    color: var(--primary);
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .venture-selected-place h2 {
+    max-width: 270px;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 23px;
+    font-weight: 400;
+    line-height: 1.12;
+  }
+
+  .venture-selected-place__description {
+    margin: 6px 0 0;
+    color: var(--muted-foreground);
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .venture-place-list {
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 0 10px;
+    scrollbar-color: var(--border) transparent;
+    scrollbar-width: thin;
+  }
+
+  .venture-place-row {
+    display: flex;
+    min-height: 59px;
+    align-items: center;
+    border-bottom: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  }
+
+  .venture-place-row:last-child {
+    border-bottom: 0;
+  }
+
+  .venture-place-row__main {
+    min-width: 0;
+    min-height: 57px;
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    overflow: hidden;
+    white-space: normal;
+    padding: 8px 10px;
+    border-radius: 6px;
+    text-align: left;
+  }
+
+  .venture-place-row__copy {
+    display: grid;
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 3px;
+  }
+
+  .venture-place-row__name {
+    overflow: hidden;
+    color: var(--foreground);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .venture-place-row__meta {
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: 10px;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .venture-place-row__arrow {
+    width: 15px;
+    flex: 0 0 auto;
+    margin-left: 10px;
+    color: var(--muted-foreground);
+  }
+
+  .venture-place-row.is-selected .venture-place-row__name,
+  .venture-place-row.is-selected .venture-place-row__arrow {
+    color: var(--primary);
+  }
+
+  .venture-place-row__save {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    color: var(--muted-foreground);
+  }
+
+  .venture-place-row__save svg {
+    width: 15px;
+  }
+
+  .venture-place-row__save.is-saved {
+    color: var(--primary);
+  }
+
+  .venture-empty-state {
+    display: grid;
+    flex: 1 1 auto;
+    align-content: center;
+    justify-items: center;
+    gap: 8px;
+    padding: 22px;
+    color: var(--muted-foreground);
+    text-align: center;
+  }
+
+  .venture-empty-state svg {
+    width: 20px;
+    color: var(--primary);
+  }
+
+  .venture-empty-state p,
+  .venture-empty-state span {
+    margin: 0;
+    font-size: 12px;
+  }
+
+  .venture-panel__footer {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: space-between;
+    padding: 12px 22px 13px;
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-size: 9px;
+  }
+
+  .venture-map-status {
+    top: 50%;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transform: translate(-50%, -50%);
+    padding: 9px 13px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-glass);
+    box-shadow: var(--shadow-panel);
+    color: var(--muted-foreground);
+    font-size: 11px;
+    backdrop-filter: blur(14px);
+  }
+
+  .venture-map-status.is-loading::before {
+    width: 8px;
+    aspect-ratio: 1;
+    border: 2px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    content: "";
+    animation: venture-spin 900ms linear infinite;
+  }
+
+  .venture-map-marker {
+    display: grid;
+    width: 34px;
+    height: 42px;
+    place-items: start center;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .venture-map-marker.is-filtered {
+    display: none;
+  }
+
+  .venture-map-marker__pin {
+    display: grid;
+    width: 29px;
+    aspect-ratio: 1;
+    place-items: center;
+    border: 2px solid var(--card);
+    border-radius: 50% 50% 50% 8px;
+    background: var(--primary);
+    box-shadow: var(--shadow-marker);
+    transition: scale 180ms ease, background-color 180ms ease;
+    transform: rotate(-45deg);
+  }
+
+  .venture-map-marker__dot {
+    width: 7px;
+    aspect-ratio: 1;
+    border: 1px solid var(--primary-foreground);
+    border-radius: 50%;
+    background: var(--accent);
+    transform: rotate(45deg);
+  }
+
+  .venture-map-marker:hover .venture-map-marker__pin,
+  .venture-map-marker:focus-visible .venture-map-marker__pin,
+  .venture-map-marker.is-selected .venture-map-marker__pin {
+    scale: 1.18;
+    background: var(--accent);
+  }
+
+  .venture-map-marker.is-selected .venture-map-marker__dot {
+    background: var(--primary);
+  }
+
+  .venture-map .mapboxgl-ctrl-bottom-right {
+    right: 20px;
+    bottom: 18px;
+  }
+
+  .venture-map .mapboxgl-ctrl-bottom-left {
+    bottom: 6px;
+    left: 8px;
+  }
+
+  .venture-map .mapboxgl-ctrl-group {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-glass);
+    box-shadow: var(--shadow-panel);
+    backdrop-filter: blur(12px);
+  }
+
+  .venture-map .mapboxgl-ctrl-group button {
+    background-color: transparent;
+  }
+
+  .venture-map .mapboxgl-ctrl-group button:hover {
+    background-color: var(--secondary);
+  }
+
+  .venture-map .mapboxgl-ctrl-attrib {
+    border-radius: 4px;
+    background: color-mix(in oklab, var(--surface-glass) 88%, transparent) !important;
+    color: var(--muted-foreground) !important;
+  }
+
+  .venture-map .mapboxgl-ctrl-attrib a {
+    color: var(--primary) !important;
+  }
+}
+
+@keyframes venture-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes venture-reveal {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 760px) {
+  .venture-app {
+    min-height: 620px;
+  }
+
+  .venture-topbar {
+    top: 10px;
+    right: 12px;
+    left: 12px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 9px 12px;
+  }
+
+  .venture-brand {
+    gap: 7px;
+  }
+
+  .venture-brand__mark {
+    width: 34px;
+  }
+
+  .venture-brand__mark svg {
+    width: 17px;
+  }
+
+  .venture-brand__wordmark {
+    font-size: 22px;
+  }
+
+  .venture-brand__region {
+    font-size: 8px;
+  }
+
+  .venture-saved-control {
+    min-width: 78px;
+    height: 36px;
+    padding-inline: 10px;
+    font-size: 11px;
+  }
+
+  .venture-saved-control svg {
+    width: 14px;
+  }
+
+  .venture-search {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: 44px;
+  }
+
+  .venture-search__input {
+    font-size: 12px;
+  }
+
+  .venture-filters {
+    top: 109px;
+    right: 12px;
+    left: 12px;
+    max-width: none;
+    gap: 6px;
+    padding-bottom: 7px;
+  }
+
+  .venture-filter {
+    height: 31px;
+    padding-inline: 11px;
+    font-size: 10px;
+  }
+
+  .venture-panel {
+    top: auto;
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: auto;
+    height: clamp(220px, 32svh, 290px);
+    max-height: 42svh;
+    border-radius: var(--radius-lg);
+  }
+
+  .venture-panel__header {
+    padding: 15px 17px 11px;
+  }
+
+  .venture-overline {
+    margin-bottom: 5px;
+    font-size: 8px;
+  }
+
+  .venture-panel__header h1 {
+    font-size: 25px;
+  }
+
+  .venture-panel__summary {
+    margin-top: 5px;
+    font-size: 10px;
+  }
+
+  .venture-selected-place {
+    padding: 11px 17px 12px;
+  }
+
+  .venture-selected-place__topline {
+    font-size: 8px;
+  }
+
+  .venture-selected-place__category {
+    margin-top: 5px;
+    font-size: 9px;
+  }
+
+  .venture-selected-place h2 {
+    font-size: 20px;
+  }
+
+  .venture-selected-place__description {
+    font-size: 10px;
+  }
+
+  .venture-place-list {
+    padding-inline: 7px;
+  }
+
+  .venture-place-row {
+    min-height: 51px;
+  }
+
+  .venture-place-row__main {
+    min-height: 50px;
+    padding-inline: 9px;
+  }
+
+  .venture-place-row__name {
+    font-size: 11px;
+  }
+
+  .venture-place-row__meta {
+    font-size: 9px;
+  }
+
+  .venture-panel__footer {
+    padding: 9px 17px 10px;
+    font-size: 8px;
+  }
+
+  .venture-map .mapboxgl-ctrl-bottom-right {
+    right: 18px;
+    bottom: calc(clamp(220px, 32svh, 290px) + 18px);
+  }
+
+  .venture-map .mapboxgl-ctrl-bottom-left {
+    bottom: calc(clamp(220px, 32svh, 290px) + 8px);
+  }
+
+  .venture-map .mapboxgl-ctrl-attrib {
+    max-width: 170px;
+  }
+}
+
+@media (max-width: 370px) {
+  .venture-brand__region {
+    display: none;
+  }
+
+  .venture-panel__header h1 {
+    font-size: 23px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

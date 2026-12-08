@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project Architecture
+- Load Mapbox GL JS only in browser effects and use the public Vite token; server rendering cannot evaluate the map SDK.
+- Keep starter discovery places in `src/lib/venture-data.ts` so future data providers can replace sample records without changing the map presentation.
