@@ -81,16 +81,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Project Venture — Explore South Africa" },
+      { title: "Groove — Book venues across South Africa" },
       {
         name: "description",
-        content: "Discover South African places, culture, food and events through one living map.",
+        content: "Book restaurants, parties, festivals and private rooms across South Africa.",
       },
-      { name: "author", content: "Project Venture" },
-      { property: "og:title", content: "Project Venture — Explore South Africa" },
+      { name: "author", content: "Groove" },
+      { property: "og:title", content: "Groove — Book venues across South Africa" },
       {
         property: "og:description",
-        content: "Discover South African places, culture, food and events through one living map.",
+        content: "Book restaurants, parties, festivals and private rooms across South Africa.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -101,7 +101,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,680&family=Outfit:wght@400;500;600;700&display=swap",
       },
       {
         rel: "stylesheet",
