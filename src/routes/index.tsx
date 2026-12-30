@@ -1,25 +1,21 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Map as MapboxMap, Marker } from "mapbox-gl";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronRight, Compass, Heart, MapPin, Search, X } from "lucide-react";
+import { Heart, Search, X } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { placeCategories, venturePlaces, type VenturePlace } from "@/lib/venture-data";
+import { KindGlyph } from "@/components/kind-glyph";
+import { VentureDossier } from "@/components/venture-dossier";
+import { VentureIntro } from "@/components/venture-intro";
+import { VentureMap } from "@/components/venture-map";
+import { formatClock, resolveAtmosphere } from "@/lib/groov-atmosphere";
+import { placeCategories, venturePlaces } from "@/lib/venture-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Explore South Africa | Project Venture" },
-      {
-        name: "description",
-        content: "Discover South African places, culture, food and events through one living map.",
-      },
-      { property: "og:title", content: "Explore South Africa | Project Venture" },
-      {
-        property: "og:description",
-        content: "Discover South African places, culture, food and events through one living map.",
-      },
+      { title: "Venture — South Africa" },
+      { name: "description", content: "A living map of venues, nights and reservations across South Africa." },
+      { property: "og:title", content: "Venture — South Africa" },
+      { property: "og:description", content: "A living map of venues, nights and reservations across South Africa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -27,415 +23,225 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type MapStatus = "loading" | "ready" | "unavailable";
-type MarkerEntry = { marker: Marker; element: HTMLButtonElement };
+type Sequence = "holding" | "gliding" | "present";
 
 function Index() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<(typeof placeCategories)[number]>("All");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [savedIds, setSavedIds] = useState<Set<string>>(() => new Set());
   const [savedOnly, setSavedOnly] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [sequence, setSequence] = useState<Sequence>("holding");
+  const [mapReady, setMapReady] = useState(false);
+  const [mapFailed, setMapFailed] = useState(false);
+  const [pitch, setPitch] = useState(11);
+  const [replayToken, setReplayToken] = useState(0);
+  const [routeToken, setRouteToken] = useState(0);
+  const [routeState, setRouteState] = useState<"idle" | "drawing" | "ready">("idle");
+  const [cardReady, setCardReady] = useState(false);
+  const [now, setNow] = useState<Date | null>(null);
 
-  const filteredPlaces = useMemo(() => {
-    const searchTerm = query.trim().toLowerCase();
+  const atmosphere = useMemo(() => resolveAtmosphere(now ?? new Date()), [now]);
 
+  useEffect(() => {
+    setNow(new Date());
+    const timer = window.setInterval(() => setNow(new Date()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!mapReady && !mapFailed) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setTimeout(() => setSequence("gliding"), reduced ? 280 : 2600);
+    return () => window.clearTimeout(timer);
+  }, [mapFailed, mapReady, replayToken]);
+
+  useEffect(() => {
+    if (sequence !== "gliding" || !mapFailed) return;
+    const timer = window.setTimeout(() => setSequence("present"), 700);
+    return () => window.clearTimeout(timer);
+  }, [mapFailed, sequence]);
+
+  useEffect(() => {
+    if (!selectedId || sequence !== "present") {
+      setCardReady(false);
+      return;
+    }
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setTimeout(() => setCardReady(true), reduced ? 0 : 1880);
+    return () => window.clearTimeout(timer);
+  }, [selectedId, sequence]);
+
+  const filtered = useMemo(() => {
+    const term = query.trim().toLowerCase();
     return venturePlaces.filter((place) => {
       const matchesCategory = category === "All" || place.category === category;
       const matchesSaved = !savedOnly || savedIds.has(place.id);
-      const searchableText = `${place.name} ${place.city} ${place.province} ${place.category}`;
-      const matchesQuery = !searchTerm || searchableText.toLowerCase().includes(searchTerm);
-
+      const matchesQuery = !term || `${place.name} ${place.city} ${place.province} ${place.category}`.toLowerCase().includes(term);
       return matchesCategory && matchesSaved && matchesQuery;
     });
   }, [category, query, savedIds, savedOnly]);
 
-  const selectedPlace = venturePlaces.find((place) => place.id === selectedId) ?? null;
-  const onSelectPlace = useCallback((placeId: string) => setSelectedId(placeId), []);
-  const cityCount = new Set(venturePlaces.map((place) => place.city)).size;
+  const visibleIds = useMemo(() => new Set(filtered.map((place) => place.id)), [filtered]);
+  const selected = venturePlaces.find((place) => place.id === selectedId) ?? null;
+  const hovered = venturePlaces.find((place) => place.id === hoveredId) ?? null;
 
-  useEffect(() => {
-    if (selectedId && !filteredPlaces.some((place) => place.id === selectedId)) {
-      setSelectedId(null);
-    }
-  }, [filteredPlaces, selectedId]);
+  const selectPlace = useCallback((id: string) => {
+    setSelectedId(id);
+    setQuery("");
+    setRouteToken(0);
+    setRouteState("idle");
+    setCardReady(false);
+  }, []);
 
-  const toggleSaved = (placeId: string) => {
-    setSavedIds((current) => {
-      const next = new Set(current);
-      if (next.has(placeId)) {
-        next.delete(placeId);
-      } else {
-        next.add(placeId);
-      }
-      return next;
-    });
+  const onReady = useCallback(() => setMapReady(true), []);
+  const onFailed = useCallback(() => setMapFailed(true), []);
+  const onArrived = useCallback(() => setSequence("present"), []);
+  const onPitch = useCallback((value: number) => setPitch(value), []);
+  const onRouteReady = useCallback(() => setRouteState("ready"), []);
+  const onHover = useCallback((id: string | null) => setHoveredId(id), []);
+
+  const replay = () => {
+    setSequence("holding");
+    setSelectedId(null);
+    setCardReady(false);
+    setReplayToken((current) => current + 1);
   };
 
   return (
-    <main className="venture-app">
-      <SouthAfricaMap
-        visiblePlaces={filteredPlaces}
-        selectedPlace={selectedPlace}
-        onSelect={onSelectPlace}
+    <main className={`vx-app phase-${atmosphere.id}`} data-sequence={sequence}>
+      <VentureMap
+        places={venturePlaces}
+        visibleIds={visibleIds}
+        selectedId={selectedId}
+        hoveredId={hoveredId}
+        sequence={sequence}
+        replayToken={replayToken}
+        atmosphere={atmosphere}
+        routeToken={routeToken}
+        onReady={onReady}
+        onFailed={onFailed}
+        onArrived={onArrived}
+        onSelect={selectPlace}
+        onHover={onHover}
+        onPitch={onPitch}
+        onRouteReady={onRouteReady}
       />
-      <div className="venture-map-wash" aria-hidden="true" />
+      <div className={`vx-clouds${sequence === "holding" ? "" : " is-clearing"}`} aria-hidden="true" />
+      <div className="vx-grade" aria-hidden="true" />
+      <div className="vx-pitch" style={{ width: `${Math.min(100, (pitch / 60) * 100)}%` }} aria-hidden="true" />
+      <VentureIntro phase={sequence} failed={mapFailed} />
 
-      <header className="venture-topbar">
-        <Link to="/" className="venture-brand" aria-label="Project Venture home">
-          <span className="venture-brand__mark">
-            <Compass aria-hidden="true" />
-          </span>
-          <span className="venture-brand__wordmark">venture</span>
-          <span className="venture-brand__region">SOUTH AFRICA</span>
+      <header className={`vx-chrome${sequence === "holding" ? "" : " is-visible"}`}>
+        <Link to="/" className="vx-brand" aria-label="Venture home">
+          <span>venture</span>
+          <small>South Africa</small>
         </Link>
-
-        <div className="venture-search">
-          <Search className="venture-search__icon" aria-hidden="true" />
-          <Input
+        <form className="vx-search" role="search" onSubmit={(event) => event.preventDefault()}>
+          <Search aria-hidden="true" />
+          <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search places, cities and experiences"
-            aria-label="Search places, cities and experiences"
-            className="venture-search__input"
+            placeholder="Search venues"
+            aria-label="Search venues"
           />
-          {query && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="venture-search__clear"
-              aria-label="Clear search"
-              onClick={() => setQuery("")}
-            >
+          {query ? (
+            <button type="button" aria-label="Clear search" onClick={() => setQuery("")}>
               <X aria-hidden="true" />
-            </Button>
-          )}
+            </button>
+          ) : null}
+          {query.trim() ? (
+            <div className="vx-results" role="listbox" aria-label="Matching venues">
+              {filtered.slice(0, 6).map((place) => (
+                <button key={place.id} type="button" onClick={() => selectPlace(place.id)}>
+                  <KindGlyph kind={place.kind} />
+                  <span>
+                    <strong>{place.name}</strong>
+                    <em>{place.city}</em>
+                  </span>
+                </button>
+              ))}
+              {filtered.length === 0 ? <p>Nothing matches.</p> : null}
+            </div>
+          ) : null}
+        </form>
+        <div className="vx-cluster">
+          <p className="vx-telemetry">
+            <span>{atmosphere.label}</span>
+            <span>{now ? formatClock(now) : "—"}</span>
+            <span>{Math.round(pitch)}°</span>
+            <span>{filtered.length}</span>
+          </p>
+          <button type="button" className={savedOnly ? "is-on" : ""} aria-pressed={savedOnly} onClick={() => setSavedOnly((current) => !current)}>
+            <Heart aria-hidden="true" />
+            Saved
+          </button>
+          {sequence === "present" ? (
+            <button type="button" onClick={replay}>Replay arrival</button>
+          ) : null}
         </div>
-
-        <Button
-          type="button"
-          variant={savedOnly ? "default" : "outline"}
-          className="venture-saved-control"
-          aria-pressed={savedOnly}
-          onClick={() => setSavedOnly((current) => !current)}
-        >
-          <Heart aria-hidden="true" className={savedOnly ? "is-filled" : undefined} />
-          <span>Saved</span>
-          {savedIds.size > 0 && <span className="venture-saved-count">{savedIds.size}</span>}
-        </Button>
       </header>
 
-      <nav className="venture-filters" aria-label="Filter places by type">
+      <nav className={`vx-filters${sequence === "present" ? " is-visible" : ""}`} aria-label="Filter venues">
         {placeCategories.map((item) => (
-          <Button
-            key={item}
-            type="button"
-            variant={category === item ? "default" : "outline"}
-            size="sm"
-            className="venture-filter"
-            aria-pressed={category === item}
-            onClick={() => setCategory(item)}
-          >
-            {item}
-          </Button>
+          <FilterButton key={item} item={item} active={category === item} onSelect={setCategory} />
         ))}
       </nav>
 
-      <aside className="venture-panel" aria-label="Places to explore">
-        <div className="venture-panel__header">
-          <p className="venture-overline">
-            <span className="venture-overline__dot" />
-            A MAP OF POSSIBILITIES
-          </p>
-          <h1>Explore South Africa</h1>
-          <p className="venture-panel__summary">
-            {filteredPlaces.length} {filteredPlaces.length === 1 ? "place" : "places"} across {cityCount} cities and regions
-          </p>
+      {hovered && hovered.id !== selectedId && sequence === "present" ? (
+        <div className="vx-hovercard">
+          <KindGlyph kind={hovered.kind} />
+          <span>
+            <strong>{hovered.name}</strong>
+            <em>{hovered.city}</em>
+          </span>
         </div>
+      ) : null}
 
-        {selectedPlace && (
-          <SelectedPlace
-            place={selectedPlace}
-            isSaved={savedIds.has(selectedPlace.id)}
-            onClose={() => setSelectedId(null)}
-            onToggleSaved={() => toggleSaved(selectedPlace.id)}
-          />
-        )}
+      {selected && cardReady ? (
+        <VentureDossier
+          place={selected}
+          places={filtered}
+          saved={savedIds.has(selected.id)}
+          routeState={routeState}
+          onClose={() => setSelectedId(null)}
+          onSave={() =>
+            setSavedIds((current) => {
+              const next = new Set(current);
+              if (next.has(selected.id)) next.delete(selected.id);
+              else next.add(selected.id);
+              return next;
+            })
+          }
+          onSelect={selectPlace}
+          onDirections={() => {
+            setRouteState("drawing");
+            setRouteToken((current) => current + 1);
+          }}
+        />
+      ) : null}
 
-        {filteredPlaces.length > 0 ? (
-          <div className="venture-place-list" aria-label="Matching places">
-            {filteredPlaces.map((place) => (
-              <PlaceRow
-                key={place.id}
-                place={place}
-                isSelected={place.id === selectedId}
-                isSaved={savedIds.has(place.id)}
-                onSelect={() => setSelectedId(place.id)}
-                onToggleSaved={() => toggleSaved(place.id)}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="venture-empty-state">
-            <MapPin aria-hidden="true" />
-            <p>No places match this search.</p>
-            {savedOnly && savedIds.size === 0 && <span>Save a place to start your list.</span>}
-          </div>
-        )}
-
-        <div className="venture-panel__footer">
-          <span>Discoveries, connected by place</span>
-          <span>{filteredPlaces.length.toString().padStart(2, "0")}</span>
-        </div>
-      </aside>
+      {mapFailed && sequence === "present" ? (
+        <p className="vx-offline" role="status">Map imagery is offline. Search still opens a venue dossier.</p>
+      ) : null}
     </main>
   );
 }
 
-function PlaceRow({
-  place,
-  isSelected,
-  isSaved,
-  onSelect,
-  onToggleSaved,
-}: {
-  place: VenturePlace;
-  isSelected: boolean;
-  isSaved: boolean;
-  onSelect: () => void;
-  onToggleSaved: () => void;
-}) {
-  return (
-    <div className={`venture-place-row${isSelected ? " is-selected" : ""}`}>
-      <Button
-        type="button"
-        variant="ghost"
-        className="venture-place-row__main"
-        aria-pressed={isSelected}
-        onClick={onSelect}
-      >
-        <span className="venture-place-row__copy">
-          <span className="venture-place-row__name">{place.name}</span>
-          <span className="venture-place-row__meta">
-            {place.city} <span aria-hidden="true">·</span> {place.category}
-          </span>
-        </span>
-        <ChevronRight className="venture-place-row__arrow" aria-hidden="true" />
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className={`venture-place-row__save${isSaved ? " is-saved" : ""}`}
-        aria-label={`${isSaved ? "Remove" : "Save"} ${place.name}`}
-        aria-pressed={isSaved}
-        onClick={onToggleSaved}
-      >
-        <Heart aria-hidden="true" />
-      </Button>
-    </div>
-  );
-}
-
-function SelectedPlace({
-  place,
-  isSaved,
-  onClose,
-  onToggleSaved,
-}: {
-  place: VenturePlace;
-  isSaved: boolean;
-  onClose: () => void;
-  onToggleSaved: () => void;
-}) {
-  return (
-    <section className="venture-selected-place" aria-label={`Selected place: ${place.name}`}>
-      <div className="venture-selected-place__topline">
-        <span>{place.city.toUpperCase()} · {place.province.toUpperCase()}</span>
-        <div className="venture-selected-place__actions">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className={`venture-place-row__save${isSaved ? " is-saved" : ""}`}
-            aria-label={`${isSaved ? "Remove" : "Save"} ${place.name}`}
-            aria-pressed={isSaved}
-            onClick={onToggleSaved}
-          >
-            <Heart aria-hidden="true" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="venture-place-row__save"
-            aria-label="Close place details"
-            onClick={onClose}
-          >
-            <X aria-hidden="true" />
-          </Button>
-        </div>
-      </div>
-      <p className="venture-selected-place__category">{place.category}</p>
-      <h2>{place.name}</h2>
-      <p className="venture-selected-place__description">{place.description}</p>
-    </section>
-  );
-}
-
-function SouthAfricaMap({
-  visiblePlaces,
-  selectedPlace,
+function FilterButton({
+  item,
+  active,
   onSelect,
 }: {
-  visiblePlaces: VenturePlace[];
-  selectedPlace: VenturePlace | null;
-  onSelect: (placeId: string) => void;
+  item: (typeof placeCategories)[number];
+  active: boolean;
+  onSelect: (item: (typeof placeCategories)[number]) => void;
 }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<MapboxMap | null>(null);
-  const markersRef = useRef<Map<string, MarkerEntry>>(new Map());
-  const onSelectRef = useRef(onSelect);
-  const [mapStatus, setMapStatus] = useState<MapStatus>("loading");
-
-  useEffect(() => {
-    onSelectRef.current = onSelect;
-  }, [onSelect]);
-
-  useEffect(() => {
-    let cancelled = false;
-    let map: MapboxMap | null = null;
-    const markers = new Map<string, MarkerEntry>();
-    const publicToken = import.meta.env["VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN"];
-
-    if (!publicToken || !containerRef.current) {
-      setMapStatus("unavailable");
-      return;
-    }
-
-    void import("mapbox-gl")
-      .then(({ default: mapboxgl }) => {
-        if (cancelled || !containerRef.current) return;
-
-        mapboxgl.accessToken = publicToken;
-        const mapInstance = new mapboxgl.Map({
-          container: containerRef.current,
-          style: "mapbox://styles/mapbox/light-v11",
-          center: [24.7, -29.2],
-          zoom: 4.2,
-          minZoom: 3.4,
-          maxZoom: 16,
-          attributionControl: true,
-          cooperativeGestures: true,
-          fadeDuration: 250,
-        });
-        map = mapInstance;
-        mapRef.current = mapInstance;
-        mapInstance.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "bottom-right");
-
-        mapInstance.once("load", () => {
-          if (cancelled) return;
-
-          venturePlaces.forEach((place) => {
-            const element = document.createElement("button");
-            element.type = "button";
-            element.className = "venture-map-marker";
-            element.setAttribute("aria-label", `Show ${place.name} on the map`);
-            element.title = place.name;
-
-            const pin = document.createElement("span");
-            pin.className = "venture-map-marker__pin";
-            const dot = document.createElement("span");
-            dot.className = "venture-map-marker__dot";
-            pin.append(dot);
-            element.append(pin);
-            element.addEventListener("click", (event) => {
-              event.stopPropagation();
-              onSelectRef.current(place.id);
-            });
-
-            const marker = new mapboxgl.Marker({ element, anchor: "bottom" })
-              .setLngLat(place.coordinates)
-              .addTo(mapInstance);
-            markers.set(place.id, { marker, element });
-          });
-
-          markersRef.current = markers;
-          const isMobile = window.matchMedia("(max-width: 760px)").matches;
-          mapInstance.fitBounds(
-            [
-              [16.3, -35.2],
-              [33.3, -22.0],
-            ],
-            {
-              padding: {
-                top: isMobile ? 174 : 124,
-                right: isMobile ? 30 : 58,
-                bottom: isMobile ? 286 : 42,
-                left: isMobile ? 30 : 382,
-              },
-              maxZoom: 5.4,
-              duration: 0,
-            },
-          );
-          setMapStatus("ready");
-        });
-
-        mapInstance.on("error", () => {
-          if (!cancelled && !mapInstance.isStyleLoaded()) setMapStatus("unavailable");
-        });
-      })
-      .catch((error: unknown) => {
-        console.error("The Project Venture map could not be loaded.", error);
-        if (!cancelled) setMapStatus("unavailable");
-      });
-
-    return () => {
-      cancelled = true;
-      markers.forEach(({ marker }) => marker.remove());
-      markers.clear();
-      map?.remove();
-      mapRef.current = null;
-      markersRef.current = new Map();
-    };
-  }, []);
-
-  useEffect(() => {
-    const visibleIds = new Set(visiblePlaces.map((place) => place.id));
-    markersRef.current.forEach(({ element }, placeId) => {
-      const isVisible = visibleIds.has(placeId);
-      element.classList.toggle("is-filtered", !isVisible);
-      element.setAttribute("aria-hidden", isVisible ? "false" : "true");
-    });
-  }, [visiblePlaces]);
-
-  useEffect(() => {
-    markersRef.current.forEach(({ element }, placeId) => {
-      element.classList.toggle("is-selected", placeId === selectedPlace?.id);
-    });
-
-    const map = mapRef.current;
-    if (!map || !selectedPlace || mapStatus !== "ready") return;
-
-    map.flyTo({
-      center: selectedPlace.coordinates,
-      zoom: Math.max(map.getZoom(), 12),
-      speed: 0.85,
-      curve: 1.25,
-      essential: true,
-    });
-  }, [mapStatus, selectedPlace]);
-
   return (
-    <>
-      <div className="venture-map" ref={containerRef} aria-label="Map of South Africa" />
-      {mapStatus !== "ready" && (
-        <div className={`venture-map-status is-${mapStatus}`} role="status" aria-live="polite">
-          {mapStatus === "loading" ? "Preparing the map" : "Map imagery is unavailable"}
-        </div>
-      )}
-    </>
+    <button type="button" className={active ? "is-active" : ""} aria-pressed={active} onClick={() => onSelect(item)}>
+      {item}
+    </button>
   );
 }
