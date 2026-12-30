@@ -1,24 +1,33 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Map as MapboxMap, Marker } from "mapbox-gl";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronRight, Compass, Heart, MapPin, Search, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Compass,
+  MapPin,
+  Search,
+  Sparkles,
+} from "lucide-react";
+import type { Map as MapboxMap } from "mapbox-gl";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { placeCategories, venturePlaces, type VenturePlace } from "@/lib/venture-data";
+import { grooveCategories, groovePlaces, type GroovePlace } from "@/lib/venture-data";
+import "@/groove.css";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Explore South Africa | Project Venture" },
+      { title: "Project Groove | Find your next good time" },
       {
         name: "description",
-        content: "Discover South African places, culture, food and events through one living map.",
+        content:
+          "Discover restaurants, nightlife and events across South Africa with Project Groove.",
       },
-      { property: "og:title", content: "Explore South Africa | Project Venture" },
+      { property: "og:title", content: "Project Groove | Find your next good time" },
       {
         property: "og:description",
-        content: "Discover South African places, culture, food and events through one living map.",
+        content:
+          "Discover restaurants, nightlife and events across South Africa with Project Groove.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -27,413 +36,365 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type MapStatus = "loading" | "ready" | "unavailable";
-type MarkerEntry = { marker: Marker; element: HTMLButtonElement };
-
 function Index() {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<(typeof placeCategories)[number]>("All");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [savedIds, setSavedIds] = useState<Set<string>>(() => new Set());
-  const [savedOnly, setSavedOnly] = useState(false);
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState<(typeof grooveCategories)[number]>("All spots");
 
-  const filteredPlaces = useMemo(() => {
-    const searchTerm = query.trim().toLowerCase();
+  const places = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return groovePlaces.filter(
+      (place) =>
+        (category === "All spots" || place.grooveCategory === category) &&
+        (!term ||
+          `${place.name} ${place.city} ${place.province} ${place.grooveCategory}`
+            .toLowerCase()
+            .includes(term)),
+    );
+  }, [category, search]);
 
-    return venturePlaces.filter((place) => {
-      const matchesCategory = category === "All" || place.category === category;
-      const matchesSaved = !savedOnly || savedIds.has(place.id);
-      const searchableText = `${place.name} ${place.city} ${place.province} ${place.category}`;
-      const matchesQuery = !searchTerm || searchableText.toLowerCase().includes(searchTerm);
-
-      return matchesCategory && matchesSaved && matchesQuery;
-    });
-  }, [category, query, savedIds, savedOnly]);
-
-  const selectedPlace = venturePlaces.find((place) => place.id === selectedId) ?? null;
-  const onSelectPlace = useCallback((placeId: string) => setSelectedId(placeId), []);
-  const cityCount = new Set(venturePlaces.map((place) => place.city)).size;
-
-  useEffect(() => {
-    if (selectedId && !filteredPlaces.some((place) => place.id === selectedId)) {
-      setSelectedId(null);
-    }
-  }, [filteredPlaces, selectedId]);
-
-  const toggleSaved = (placeId: string) => {
-    setSavedIds((current) => {
-      const next = new Set(current);
-      if (next.has(placeId)) {
-        next.delete(placeId);
-      } else {
-        next.add(placeId);
-      }
-      return next;
-    });
+  const browseCategory = (nextCategory: (typeof grooveCategories)[number]) => {
+    setCategory(nextCategory);
+    setQuery("");
+    setSearch("");
+    document.getElementById("discover")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
-    <main className="venture-app">
-      <SouthAfricaMap
-        visiblePlaces={filteredPlaces}
-        selectedPlace={selectedPlace}
-        onSelect={onSelectPlace}
-      />
-      <div className="venture-map-wash" aria-hidden="true" />
-
-      <header className="venture-topbar">
-        <Link to="/" className="venture-brand" aria-label="Project Venture home">
-          <span className="venture-brand__mark">
-            <Compass aria-hidden="true" />
-          </span>
-          <span className="venture-brand__wordmark">venture</span>
-          <span className="venture-brand__region">SOUTH AFRICA</span>
-        </Link>
-
-        <div className="venture-search">
-          <Search className="venture-search__icon" aria-hidden="true" />
-          <Input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search places, cities and experiences"
-            aria-label="Search places, cities and experiences"
-            className="venture-search__input"
-          />
-          {query && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="venture-search__clear"
-              aria-label="Clear search"
-              onClick={() => setQuery("")}
-            >
-              <X aria-hidden="true" />
-            </Button>
-          )}
-        </div>
-
-        <Button
-          type="button"
-          variant={savedOnly ? "default" : "outline"}
-          className="venture-saved-control"
-          aria-pressed={savedOnly}
-          onClick={() => setSavedOnly((current) => !current)}
-        >
-          <Heart aria-hidden="true" className={savedOnly ? "is-filled" : undefined} />
-          <span>Saved</span>
-          {savedIds.size > 0 && <span className="venture-saved-count">{savedIds.size}</span>}
-        </Button>
+    <div className="groove">
+      <header className="groove-header">
+        <a className="groove-logo" href="#home" aria-label="Project Groove home">
+          groove<span>.</span>
+          <small>PROJECT GROOVE</small>
+        </a>
+        <nav className="groove-nav" aria-label="Main navigation">
+          <a className="active" href="#discover">
+            Discover
+          </a>
+          <a href="#categories">Explore</a>
+          <a href="#cities">Our cities</a>
+        </nav>
+        <a className="header-link" href="#discover">
+          Find your groove <ArrowUpRight size={16} />
+        </a>
       </header>
 
-      <nav className="venture-filters" aria-label="Filter places by type">
-        {placeCategories.map((item) => (
-          <Button
-            key={item}
-            type="button"
-            variant={category === item ? "default" : "outline"}
-            size="sm"
-            className="venture-filter"
-            aria-pressed={category === item}
-            onClick={() => setCategory(item)}
-          >
-            {item}
-          </Button>
-        ))}
-      </nav>
-
-      <aside className="venture-panel" aria-label="Places to explore">
-        <div className="venture-panel__header">
-          <p className="venture-overline">
-            <span className="venture-overline__dot" />
-            A MAP OF POSSIBILITIES
-          </p>
-          <h1>Explore South Africa</h1>
-          <p className="venture-panel__summary">
-            {filteredPlaces.length} {filteredPlaces.length === 1 ? "place" : "places"} across {cityCount} cities and regions
-          </p>
-        </div>
-
-        {selectedPlace && (
-          <SelectedPlace
-            place={selectedPlace}
-            isSaved={savedIds.has(selectedPlace.id)}
-            onClose={() => setSelectedId(null)}
-            onToggleSaved={() => toggleSaved(selectedPlace.id)}
-          />
-        )}
-
-        {filteredPlaces.length > 0 ? (
-          <div className="venture-place-list" aria-label="Matching places">
-            {filteredPlaces.map((place) => (
-              <PlaceRow
-                key={place.id}
-                place={place}
-                isSelected={place.id === selectedId}
-                isSaved={savedIds.has(place.id)}
-                onSelect={() => setSelectedId(place.id)}
-                onToggleSaved={() => toggleSaved(place.id)}
+      <main id="home">
+        <section className="groove-hero">
+          <div className="hero-overlay" />
+          <div className="hero-content">
+            <div className="hero-eyebrow">
+              <span /> THE GOOD TIMES START HERE <span />
+            </div>
+            <h1>
+              Go where the
+              <br />
+              <em>good times</em> are.
+            </h1>
+            <p>
+              Great food, unforgettable nights, and everything in between. Discover your next
+              favourite spot in South Africa.
+            </p>
+            <form
+              className="hero-search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                setSearch(query);
+                setCategory("All spots");
+                document.getElementById("discover")?.scrollIntoView({ behavior: "smooth" });
+              }}
+            >
+              <MapPin size={20} aria-hidden="true" />
+              <label className="sr-only" htmlFor="venue-search">
+                Search venues or cities
+              </label>
+              <input
+                id="venue-search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Where do you want to go?"
               />
+              <button type="submit">
+                <Search size={17} /> <span>Explore spots</span>
+              </button>
+            </form>
+            <div className="hero-suggestions">
+              POPULAR RIGHT NOW <span>✦</span> Cape Town <span>✦</span> Johannesburg <span>✦</span>{" "}
+              Durban
+            </div>
+          </div>
+          <div className="hero-bottom">
+            <span>YOUR GUIDE TO GOING OUT IN SOUTH AFRICA</span>
+            <a href="#categories">
+              SCROLL TO EXPLORE <ArrowDown size={14} />
+            </a>
+          </div>
+        </section>
+
+        <section className="intro-strip" aria-label="About Project Groove">
+          <span>GOOD PLACES.</span>
+          <Sparkles size={20} />
+          <span>GOOD PEOPLE.</span>
+          <Sparkles size={20} />
+          <span>GOOD TIMES.</span>
+        </section>
+
+        <section className="section categories-section" id="categories">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">A LITTLE SOMETHING FOR EVERYONE</p>
+              <h2>
+                What&apos;s your <em>kind of groove?</em>
+              </h2>
+            </div>
+            <p>Whatever the occasion, there&apos;s a place for it. Let&apos;s find yours.</p>
+          </div>
+          <div className="category-grid">
+            {[
+              {
+                title: "Restaurants",
+                sub: "For the food lovers",
+                image:
+                  "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=85",
+              },
+              {
+                title: "Nightlife",
+                sub: "For the night owls",
+                image:
+                  "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=85",
+              },
+              {
+                title: "Events",
+                sub: "For the memory makers",
+                image:
+                  "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=900&q=85",
+              },
+            ].map((item, index) => (
+              <button
+                className="category-card"
+                key={item.title}
+                onClick={() => browseCategory(item.title as (typeof grooveCategories)[number])}
+                style={{
+                  backgroundImage: `linear-gradient(180deg, transparent 25%, rgba(19, 17, 15, .78)), url("${item.image}")`,
+                }}
+              >
+                <span className="category-number">0{index + 1} / 03</span>
+                <span className="category-copy">
+                  <span>
+                    <small>{item.sub}</small>
+                    <strong>{item.title}</strong>
+                  </span>
+                  <span className="round-arrow">
+                    <ArrowUpRight size={20} />
+                  </span>
+                </span>
+              </button>
             ))}
           </div>
-        ) : (
-          <div className="venture-empty-state">
-            <MapPin aria-hidden="true" />
-            <p>No places match this search.</p>
-            {savedOnly && savedIds.size === 0 && <span>Save a place to start your list.</span>}
+        </section>
+
+        <section className="section discover-section" id="discover">
+          <div className="section-heading discover-heading">
+            <div>
+              <p className="eyebrow">
+                THE GROOVE GUIDE <span>✳</span>
+              </p>
+              <h2>
+                Places worth <em>going out for.</em>
+              </h2>
+            </div>
+            <p>A little inspiration for your next great day or night out.</p>
           </div>
-        )}
+          <div className="filter-row">
+            <div className="filter-buttons" aria-label="Filter venues">
+              {grooveCategories.map((item) => (
+                <button
+                  key={item}
+                  className={category === item ? "selected" : ""}
+                  aria-pressed={category === item}
+                  onClick={() => setCategory(item)}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+            <span>
+              {places.length} {places.length === 1 ? "spot" : "spots"} to discover
+            </span>
+          </div>
+          {places.length ? (
+            <div className="venue-grid">
+              {places.map((place) => (
+                <VenueCard key={place.id} place={place} />
+              ))}
+            </div>
+          ) : (
+            <div className="no-results">
+              <Compass size={28} />
+              <h3>No spots found just yet.</h3>
+              <p>Try another city, venue, or category.</p>
+              <button
+                onClick={() => {
+                  setQuery("");
+                  setSearch("");
+                  setCategory("All spots");
+                }}
+              >
+                See all spots
+              </button>
+            </div>
+          )}
+          <p className="sample-note">
+            A curated starting point for exploring South Africa. Photos are illustrative; check with
+            each venue for current details and bookings.
+          </p>
+        </section>
 
-        <div className="venture-panel__footer">
-          <span>Discoveries, connected by place</span>
-          <span>{filteredPlaces.length.toString().padStart(2, "0")}</span>
+        <section className="cities-section" id="cities">
+          <div className="cities-copy">
+            <p className="eyebrow">GOOD TIMES, ALL OVER MZANSI</p>
+            <h2>
+              There&apos;s a whole lot
+              <br />
+              to <em>discover.</em>
+            </h2>
+            <p>
+              From city streets to coastal escapes, the best moments are waiting just around the
+              corner.
+            </p>
+            <a
+              href="#discover"
+              onClick={() => {
+                setCategory("All spots");
+                setSearch("");
+                setQuery("");
+              }}
+            >
+              Explore all spots <ArrowRight size={17} />
+            </a>
+          </div>
+          <div className="cities-map">
+            <GrooveMap />
+            <div className="map-label">
+              <MapPin size={17} />
+              <span>
+                MADE FOR DISCOVERING
+                <br />
+                <strong>South Africa</strong>
+              </span>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer className="groove-footer">
+        <div>
+          <a className="groove-logo footer-logo" href="#home">
+            groove<span>.</span>
+            <small>PROJECT GROOVE</small>
+          </a>
+          <p>Good times are closer than you think.</p>
         </div>
-      </aside>
-    </main>
-  );
-}
-
-function PlaceRow({
-  place,
-  isSelected,
-  isSaved,
-  onSelect,
-  onToggleSaved,
-}: {
-  place: VenturePlace;
-  isSelected: boolean;
-  isSaved: boolean;
-  onSelect: () => void;
-  onToggleSaved: () => void;
-}) {
-  return (
-    <div className={`venture-place-row${isSelected ? " is-selected" : ""}`}>
-      <Button
-        type="button"
-        variant="ghost"
-        className="venture-place-row__main"
-        aria-pressed={isSelected}
-        onClick={onSelect}
-      >
-        <span className="venture-place-row__copy">
-          <span className="venture-place-row__name">{place.name}</span>
-          <span className="venture-place-row__meta">
-            {place.city} <span aria-hidden="true">·</span> {place.category}
-          </span>
-        </span>
-        <ChevronRight className="venture-place-row__arrow" aria-hidden="true" />
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className={`venture-place-row__save${isSaved ? " is-saved" : ""}`}
-        aria-label={`${isSaved ? "Remove" : "Save"} ${place.name}`}
-        aria-pressed={isSaved}
-        onClick={onToggleSaved}
-      >
-        <Heart aria-hidden="true" />
-      </Button>
+        <div className="footer-right">
+          <p>
+            MADE FOR SOUTH AFRICA, WITH LOVE <span>✳</span>
+          </p>
+          <a href="#home">BACK TO TOP ↑</a>
+        </div>
+      </footer>
     </div>
   );
 }
 
-function SelectedPlace({
-  place,
-  isSaved,
-  onClose,
-  onToggleSaved,
-}: {
-  place: VenturePlace;
-  isSaved: boolean;
-  onClose: () => void;
-  onToggleSaved: () => void;
-}) {
+function VenueCard({ place }: { place: GroovePlace }) {
+  const bookingSearch = `https://www.google.com/search?q=${encodeURIComponent(`${place.name} ${place.city} official bookings`)}`;
   return (
-    <section className="venture-selected-place" aria-label={`Selected place: ${place.name}`}>
-      <div className="venture-selected-place__topline">
-        <span>{place.city.toUpperCase()} · {place.province.toUpperCase()}</span>
-        <div className="venture-selected-place__actions">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className={`venture-place-row__save${isSaved ? " is-saved" : ""}`}
-            aria-label={`${isSaved ? "Remove" : "Save"} ${place.name}`}
-            aria-pressed={isSaved}
-            onClick={onToggleSaved}
-          >
-            <Heart aria-hidden="true" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="venture-place-row__save"
-            aria-label="Close place details"
-            onClick={onClose}
-          >
-            <X aria-hidden="true" />
-          </Button>
-        </div>
+    <article className="venue-card">
+      <div className="venue-image">
+        <img src={place.image} alt="" loading="lazy" />
+        <span>{place.grooveCategory}</span>
+        <a
+          href={bookingSearch}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Find booking information for ${place.name}`}
+        >
+          <ArrowUpRight size={19} />
+        </a>
       </div>
-      <p className="venture-selected-place__category">{place.category}</p>
-      <h2>{place.name}</h2>
-      <p className="venture-selected-place__description">{place.description}</p>
-    </section>
+      <div className="venue-meta">
+        <span>
+          <MapPin size={13} /> {place.city}, {place.province}
+        </span>
+        <span>✳ GROOVE GUIDE</span>
+      </div>
+      <h3>{place.name}</h3>
+      <p>{place.description}</p>
+      <a className="venue-link" href={bookingSearch} target="_blank" rel="noreferrer">
+        Find booking information <ArrowRight size={15} />
+      </a>
+    </article>
   );
 }
 
-function SouthAfricaMap({
-  visiblePlaces,
-  selectedPlace,
-  onSelect,
-}: {
-  visiblePlaces: VenturePlace[];
-  selectedPlace: VenturePlace | null;
-  onSelect: (placeId: string) => void;
-}) {
+function GrooveMap() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<MapboxMap | null>(null);
-  const markersRef = useRef<Map<string, MarkerEntry>>(new Map());
-  const onSelectRef = useRef(onSelect);
-  const [mapStatus, setMapStatus] = useState<MapStatus>("loading");
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
-    onSelectRef.current = onSelect;
-  }, [onSelect]);
-
-  useEffect(() => {
-    let cancelled = false;
-    let map: MapboxMap | null = null;
-    const markers = new Map<string, MarkerEntry>();
-    const publicToken = import.meta.env["VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN"];
-
-    if (!publicToken || !containerRef.current) {
-      setMapStatus("unavailable");
+    const token = import.meta.env["VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN"];
+    if (!token || !containerRef.current) {
+      setUnavailable(true);
       return;
     }
 
+    let cancelled = false;
+    let map: MapboxMap | undefined;
     void import("mapbox-gl")
       .then(({ default: mapboxgl }) => {
         if (cancelled || !containerRef.current) return;
-
-        mapboxgl.accessToken = publicToken;
-        const mapInstance = new mapboxgl.Map({
+        map = new mapboxgl.Map({
+          accessToken: token,
           container: containerRef.current,
           style: "mapbox://styles/mapbox/light-v11",
-          center: [24.7, -29.2],
-          zoom: 4.2,
-          minZoom: 3.4,
-          maxZoom: 16,
-          attributionControl: true,
+          center: [25, -29],
+          zoom: 3.8,
           cooperativeGestures: true,
-          fadeDuration: 250,
         });
-        map = mapInstance;
-        mapRef.current = mapInstance;
-        mapInstance.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "bottom-right");
-
-        mapInstance.once("load", () => {
-          if (cancelled) return;
-
-          venturePlaces.forEach((place) => {
-            const element = document.createElement("button");
-            element.type = "button";
-            element.className = "venture-map-marker";
-            element.setAttribute("aria-label", `Show ${place.name} on the map`);
-            element.title = place.name;
-
-            const pin = document.createElement("span");
-            pin.className = "venture-map-marker__pin";
-            const dot = document.createElement("span");
-            dot.className = "venture-map-marker__dot";
-            pin.append(dot);
-            element.append(pin);
-            element.addEventListener("click", (event) => {
-              event.stopPropagation();
-              onSelectRef.current(place.id);
-            });
-
-            const marker = new mapboxgl.Marker({ element, anchor: "bottom" })
-              .setLngLat(place.coordinates)
-              .addTo(mapInstance);
-            markers.set(place.id, { marker, element });
-          });
-
-          markersRef.current = markers;
-          const isMobile = window.matchMedia("(max-width: 760px)").matches;
-          mapInstance.fitBounds(
-            [
-              [16.3, -35.2],
-              [33.3, -22.0],
-            ],
-            {
-              padding: {
-                top: isMobile ? 174 : 124,
-                right: isMobile ? 30 : 58,
-                bottom: isMobile ? 286 : 42,
-                left: isMobile ? 30 : 382,
-              },
-              maxZoom: 5.4,
-              duration: 0,
-            },
-          );
-          setMapStatus("ready");
+        map.on("error", () => {
+          if (!cancelled && !map?.isStyleLoaded()) setUnavailable(true);
         });
-
-        mapInstance.on("error", () => {
-          if (!cancelled && !mapInstance.isStyleLoaded()) setMapStatus("unavailable");
-        });
+        groovePlaces.forEach((place) =>
+          new mapboxgl.Marker({ color: "#e77050" })
+            .setLngLat(place.coordinates)
+            .setPopup(new mapboxgl.Popup({ offset: 25 }).setText(place.name))
+            .addTo(map!),
+        );
       })
-      .catch((error: unknown) => {
-        console.error("The Project Venture map could not be loaded.", error);
-        if (!cancelled) setMapStatus("unavailable");
+      .catch(() => {
+        if (!cancelled) setUnavailable(true);
       });
-
     return () => {
       cancelled = true;
-      markers.forEach(({ marker }) => marker.remove());
-      markers.clear();
       map?.remove();
-      mapRef.current = null;
-      markersRef.current = new Map();
     };
   }, []);
 
-  useEffect(() => {
-    const visibleIds = new Set(visiblePlaces.map((place) => place.id));
-    markersRef.current.forEach(({ element }, placeId) => {
-      const isVisible = visibleIds.has(placeId);
-      element.classList.toggle("is-filtered", !isVisible);
-      element.setAttribute("aria-hidden", isVisible ? "false" : "true");
-    });
-  }, [visiblePlaces]);
-
-  useEffect(() => {
-    markersRef.current.forEach(({ element }, placeId) => {
-      element.classList.toggle("is-selected", placeId === selectedPlace?.id);
-    });
-
-    const map = mapRef.current;
-    if (!map || !selectedPlace || mapStatus !== "ready") return;
-
-    map.flyTo({
-      center: selectedPlace.coordinates,
-      zoom: Math.max(map.getZoom(), 12),
-      speed: 0.85,
-      curve: 1.25,
-      essential: true,
-    });
-  }, [mapStatus, selectedPlace]);
-
   return (
     <>
-      <div className="venture-map" ref={containerRef} aria-label="Map of South Africa" />
-      {mapStatus !== "ready" && (
-        <div className={`venture-map-status is-${mapStatus}`} role="status" aria-live="polite">
-          {mapStatus === "loading" ? "Preparing the map" : "Map imagery is unavailable"}
+      <div
+        ref={containerRef}
+        className="groove-map"
+        aria-label="Map of featured South African places"
+      />
+      {unavailable && (
+        <div className="map-fallback">
+          <Compass size={42} />
+          <span>YOUR NEXT ADVENTURE AWAITS</span>
+          <strong>
+            Find your place
+            <br />
+            in South Africa.
+          </strong>
         </div>
       )}
     </>

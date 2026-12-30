@@ -1,9 +1,4 @@
-export type PlaceCategory =
-  | "Food & drink"
-  | "Arts & culture"
-  | "Outdoors"
-  | "Events"
-  | "Nightlife";
+export type PlaceCategory = "Food & drink" | "Arts & culture" | "Outdoors" | "Events" | "Nightlife";
 
 export type VenturePlace = {
   id: string;
@@ -161,3 +156,48 @@ export const venturePlaces: VenturePlace[] = [
     coordinates: [29.0886, -28.6954],
   },
 ];
+
+export const grooveCategories = ["All spots", "Restaurants", "Nightlife", "Events"] as const;
+
+export type GroovePlace = VenturePlace & {
+  grooveCategory: (typeof grooveCategories)[number];
+  image: string;
+};
+
+const grooveDetails: Record<string, Pick<GroovePlace, "grooveCategory" | "image">> = {
+  "old-biscuit-mill": {
+    grooveCategory: "Restaurants",
+    image:
+      "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=85",
+  },
+  "44-stanley": {
+    grooveCategory: "Restaurants",
+    image:
+      "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=85",
+  },
+  maboneng: {
+    grooveCategory: "Nightlife",
+    image:
+      "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=900&q=85",
+  },
+  "first-thursdays": {
+    grooveCategory: "Events",
+    image:
+      "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=900&q=85",
+  },
+  "kloof-street": {
+    grooveCategory: "Nightlife",
+    image:
+      "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?auto=format&fit=crop&w=900&q=85",
+  },
+  "market-theatre": {
+    grooveCategory: "Events",
+    image:
+      "https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=900&q=85",
+  },
+};
+
+export const groovePlaces: GroovePlace[] = venturePlaces.flatMap((place) => {
+  const details = grooveDetails[place.id];
+  return details ? [{ ...place, ...details }] : [];
+});
