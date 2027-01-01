@@ -81,28 +81,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Project Venture — Explore South Africa" },
+      { title: "Venture — South Africa" },
       {
         name: "description",
-        content: "Discover South African places, culture, food and events through one living map.",
+        content: "A living map of venues, nights and reservations across South Africa.",
       },
-      { name: "author", content: "Project Venture" },
-      { property: "og:title", content: "Project Venture — Explore South Africa" },
+      { name: "author", content: "Venture" },
+      { property: "og:title", content: "Venture — South Africa" },
       {
         property: "og:description",
-        content: "Discover South African places, culture, food and events through one living map.",
+        content: "A living map of venues, nights and reservations across South Africa.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap",
-      },
       {
         rel: "stylesheet",
         href: appCss,
